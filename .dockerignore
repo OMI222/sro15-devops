@@ -1,0 +1,8 @@
+.env
+.git
+.github
+backups/
+__pycache__/
+.pytest_cache/
+.venv/
+.vscode/
