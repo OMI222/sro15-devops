@@ -1,10 +1,10 @@
 Set-Location "$PSScriptRoot\.."
 
-Write-Host "Container status:" -ForegroundColor Cyan
+Write-Host "Container status:"
 docker compose ps
 
-Write-Host "Resource usage:" -ForegroundColor Cyan
-docker stats --no-stream requests-api requests-db
+Write-Host "Resource usage:"
+docker compose stats --no-stream
 
-Write-Host "Application logs:" -ForegroundColor Cyan
+Write-Host "Application logs:"
 docker compose logs --tail 20
