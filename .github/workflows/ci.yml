@@ -1,0 +1,54 @@
+
+name: DevOps CI-CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+ 
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker image
+        run: docker compose build
+
+      - name: Check Python syntax
+        run: docker compose run --rm --no-deps api python -m compileall app
+
+      - name: Deploy application
+        run: docker compose up -d
+
+      - name: Wait for application
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Run automated tests
+        run: |
+          docker compose cp tests api:/tmp/
+          docker compose exec -T api python -m pytest /tmp/tests -v
+
+      - name: Show application logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
